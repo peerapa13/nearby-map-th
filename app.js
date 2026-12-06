@@ -6,6 +6,8 @@
     karaoke: { label: 'คาราโอเกะ', icon: '🎤', color: '#ec4899', badgeClass: 'cat-karaoke' },
     hangout: { label: 'ที่เที่ยว / เดินเล่น', icon: '🌿', color: '#10b981', badgeClass: 'cat-hangout' },
     countdown: { label: 'เคาท์ดาวน์ปีใหม่', icon: '🎆', color: '#f59e0b', badgeClass: 'cat-countdown' },
+    toilet: { label: 'ห้องน้ำสาธารณะ', icon: '🚻', color: '#0891b2', badgeClass: 'cat-toilet' },
+    shower: { label: 'ที่อาบน้ำสาธารณะ', icon: '🚿', color: '#06b6d4', badgeClass: 'cat-shower' },
   };
 
   const TILE_LAYERS = {
@@ -163,6 +165,8 @@
       karaoke: base.filter((p) => p.category === 'karaoke').length,
       hangout: base.filter((p) => p.category === 'hangout').length,
       countdown: base.filter((p) => p.category === 'countdown').length,
+      toilet: base.filter((p) => p.category === 'toilet').length,
+      shower: base.filter((p) => p.category === 'shower').length,
       favorites: base.filter((p) => state.favorites.has(p.id)).length,
     };
     Object.entries(counts).forEach(([cat, val]) => {
@@ -289,6 +293,7 @@
             ${p.hours ? `<div>🕒 ${p.hours}</div>` : ''}
           </div>
           <a class="popup-link" href="${gmapUrl(p.lat, p.lng, p.gmapQuery)}" target="_blank" rel="noopener noreferrer">🗺️ นำทาง Google Maps</a>
+          ${p.sourceUrl ? `<a class="popup-link popup-source-link" href="${p.sourceUrl}" target="_blank" rel="noopener noreferrer">ข้อมูล OpenStreetMap</a>` : ''}
         </div>
       `);
 
@@ -346,6 +351,7 @@
             <div class="card-actions">
               <div class="tags-row">
                 ${(p.tags || []).slice(0, 3).map((t) => `<span class="tag">#${t}</span>`).join('')}
+                ${p.sourceUrl ? `<a class="tag source-link" href="${p.sourceUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">OpenStreetMap ↗</a>` : ''}
               </div>
               <a class="btn-navigate" href="${gmapUrl(p.lat, p.lng, p.gmapQuery)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">
                 นำทาง ↗

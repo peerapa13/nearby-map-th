@@ -394,6 +394,8 @@ html, body {
 .cat-karaoke { background: #fdf2f8; color: #be185d; }
 .cat-hangout { background: #ecfdf5; color: #047857; }
 .cat-countdown { background: #fef3c7; color: #b45309; }
+.cat-toilet { background: #ecfeff; color: #0e7490; }
+.cat-shower { background: #dbeafe; color: #1d4ed8; }
 
 .chip-countdown {
   border-color: #fcd34d;
@@ -481,6 +483,14 @@ html, body {
   background: #f1f5f9;
   padding: 2px 7px;
   border-radius: 5px;
+}
+
+.source-link {
+  text-decoration: none;
+}
+
+.source-link:hover {
+  text-decoration: underline;
 }
 
 .btn-navigate {
@@ -713,6 +723,11 @@ html, body {
   text-decoration: none;
   font-size: 0.78rem;
   font-weight: 600;
+}
+
+.popup-source-link {
+  margin-left: 6px;
+  background: #475569;
 }
 
 .mobile-sheet-toggle {
