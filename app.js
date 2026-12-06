@@ -5,13 +5,10 @@
     cafe: { label: 'คาเฟ่', icon: '☕', color: '#8b5cf6', badgeClass: 'cat-cafe' },
     karaoke: { label: 'คาราโอเกะ', icon: '🎤', color: '#ec4899', badgeClass: 'cat-karaoke' },
     hangout: { label: 'ที่เที่ยว / เดินเล่น', icon: '🌿', color: '#10b981', badgeClass: 'cat-hangout' },
+    countdown: { label: 'เคาท์ดาวน์ปีใหม่', icon: '🎆', color: '#f59e0b', badgeClass: 'cat-countdown' },
   };
 
   const TILE_LAYERS = {
-    voyager: L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      maxZoom: 19,
-    }),
     osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19,
@@ -31,7 +28,7 @@
     sortBy: 'distance',
     selectedPlaceId: null,
     showRadius: true,
-    activeLayer: 'voyager',
+    activeLayer: 'osm',
     favorites: loadFavorites(),
   };
 
@@ -54,7 +51,7 @@
 
   // Initialize Map
   const map = L.map('map', { zoomControl: true }).setView([HUBS.aphiwat.lat, HUBS.aphiwat.lng], 14);
-  TILE_LAYERS.voyager.addTo(map);
+  TILE_LAYERS.osm.addTo(map);
 
   const markersLayer = L.layerGroup().addTo(map);
   const radiusLayer = L.layerGroup().addTo(map);
@@ -165,6 +162,7 @@
       cafe: base.filter((p) => p.category === 'cafe').length,
       karaoke: base.filter((p) => p.category === 'karaoke').length,
       hangout: base.filter((p) => p.category === 'hangout').length,
+      countdown: base.filter((p) => p.category === 'countdown').length,
       favorites: base.filter((p) => state.favorites.has(p.id)).length,
     };
     Object.entries(counts).forEach(([cat, val]) => {
@@ -178,8 +176,8 @@
       hubBanner.innerHTML = `
         <div class="hub-banner-top">
           <div>
-            <h2>🌏 ภาพรวมทั้งหมด 3 พิกัดหลัก</h2>
-            <p>กรุงเทพอภิวัฒน์ • หัวลำโพง • Similan Mansion บางแสน (${PLACES.length} สถานที่แนะนำ)</p>
+            <h2>🌏 ภาพรวมทั้งหมด 5 พิกัดหลัก</h2>
+            <p>กรุงเทพอภิวัฒน์ • หัวลำโพง • สยาม • บางแสน • พัทยา (${PLACES.length} สถานที่แนะนำ)</p>
           </div>
         </div>
       `;
@@ -202,6 +200,15 @@
 
   function createPinIcon(cat) {
     const meta = CATEGORY_META[cat];
+    if (cat === 'countdown') {
+      return L.divIcon({
+        className: 'custom-pin-wrapper',
+        html: `<div class="countdown-pin" title="จุดเคาท์ดาวน์ปีใหม่">${meta.icon}</div>`,
+        iconSize: [38, 38],
+        iconAnchor: [19, 19],
+        popupAnchor: [0, -22],
+      });
+    }
     return L.divIcon({
       className: 'custom-pin-wrapper',
       html: `<div class="custom-pin" style="background:${meta.color}"><span>${meta.icon}</span></div>`,
@@ -314,8 +321,9 @@
         const meta = CATEGORY_META[p.category];
         const isFav = state.favorites.has(p.id);
         const isSelected = state.selectedPlaceId === p.id;
+        const isCountdown = p.category === 'countdown';
         return `
-          <article class="place-card ${isSelected ? 'selected' : ''}" data-id="${p.id}">
+          <article class="place-card ${isSelected ? 'selected' : ''} ${isCountdown ? 'is-countdown' : ''}" data-id="${p.id}">
             <div class="card-head">
               <div class="card-title-group">
                 <span class="cat-badge ${meta.badgeClass}">${meta.icon} ${meta.label}</span>
