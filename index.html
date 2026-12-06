@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เที่ยวใกล้ 3 พิกัด | กรุงเทพอภิวัฒน์ • หัวลำโพง • Similan Mansion บางแสน</title>
+  <meta name="description" content="แผนที่รวมตลาด ร้านอาหาร คาเฟ่ คาราโอเกะ และที่เดินเล่นใกล้สถานีกลางกรุงเทพอภิวัฒน์ สถานีรถไฟหัวลำโพง และ Similan Mansion บางแสน" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & Hub Switcher -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">🗺️</div>
+        <div class="brand-text">
+          <h1>แผนที่ที่เที่ยวใกล้จุดเช็คอิน</h1>
+          <p>ตลาด • ร้านอาหาร • คาเฟ่ • คาราโอเกะ • ที่เดินเล่น</p>
+        </div>
+      </div>
+
+      <nav class="hub-tabs" aria-label="เลือกสถานที่หลัก">
+        <button class="hub-tab active" data-hub="aphiwat">
+          <span class="hub-dot" style="--dot:#2563eb"></span>
+          <span class="hub-tab-text">
+            <strong>กรุงเทพอภิวัฒน์</strong>
+            <small>บางซื่อ • กทม.</small>
+          </span>
+        </button>
+        <button class="hub-tab" data-hub="hualamphong">
+          <span class="hub-dot" style="--dot:#d97706"></span>
+          <span class="hub-tab-text">
+            <strong>หัวลำโพง</strong>
+            <small>ตลาดน้อย • เยาวราช</small>
+          </span>
+        </button>
+        <button class="hub-tab" data-hub="similan">
+          <span class="hub-dot" style="--dot:#0d9488"></span>
+          <span class="hub-tab-text">
+            <strong>Similan Mansion</strong>
+            <small>บางแสน • ชลบุรี</small>
+          </span>
+        </button>
+        <button class="hub-tab hub-tab-overview" data-hub="all" title="ดูภาพรวมทั้งหมด 3 พิกัด">
+          <span>🌏 ภาพรวม 3 โซน</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <!-- Active Hub Banner -->
+        <section class="hub-banner" id="hubBanner"></section>
+
+        <!-- Search & Filter Controls -->
+        <section class="controls">
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="ค้นหาชื่อร้าน ตลาด คาเฟ่ คาราโอเกะ..."
+              autocomplete="off"
+            />
+            <button id="clearSearchBtn" class="clear-btn" hidden aria-label="ล้างคำค้นหา">✕</button>
+          </div>
+
+          <div class="category-chips" id="categoryChips" role="tablist" aria-label="กรองตามหมวดหมู่">
+            <button class="chip active" data-cat="all">✨ ทั้งหมด <span class="count" data-count="all">0</span></button>
+            <button class="chip" data-cat="market">🛍️ ตลาด <span class="count" data-count="market">0</span></button>
+            <button class="chip" data-cat="restaurant">🍜 ร้านอาหาร <span class="count" data-count="restaurant">0</span></button>
+            <button class="chip" data-cat="cafe">☕ คาเฟ่ <span class="count" data-count="cafe">0</span></button>
+            <button class="chip" data-cat="karaoke">🎤 คาราโอเกะ <span class="count" data-count="karaoke">0</span></button>
+            <button class="chip" data-cat="hangout">🌿 ที่เที่ยว/เดินเล่น <span class="count" data-count="hangout">0</span></button>
+            <button class="chip chip-fav" data-cat="favorites">❤️ ที่บันทึกไว้ <span class="count" data-count="favorites">0</span></button>
+          </div>
+
+          <div class="toolbar-row">
+            <span class="result-summary" id="resultSummary">กำลังโหลด...</span>
+            <div class="sort-wrap">
+              <label for="sortSelect">เรียง:</label>
+              <select id="sortSelect">
+                <option value="distance">ใกล้จุดหลักที่สุด</option>
+                <option value="category">ตามหมวดหมู่</option>
+                <option value="name">ตามชื่อ (ก-ฮ / A-Z)</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Places List -->
+        <section class="place-list" id="placeList" aria-live="polite"></section>
+      </aside>
+
+      <!-- Map Area -->
+      <section class="map-section">
+        <div id="map"></div>
+
+        <!-- Floating Map Controls -->
+        <div class="map-floating-top">
+          <button class="map-pill-btn" id="recenterBtn" title="กลับไปจุดศูนย์กลางที่เลือก">
+            🎯 กลับไปจุดหลัก
+          </button>
+          <button class="map-pill-btn" id="toggleRadiusBtn" title="แสดง/ซ่อนวงระยะทาง">
+            ⭕ วงรัศมี: เปิด
+          </button>
+          <div class="layer-switch">
+            <button class="layer-btn active" data-layer="voyager">แผนที่สีสวย</button>
+            <button class="layer-btn" data-layer="osm">OSM ละเอียด</button>
+            <button class="layer-btn" data-layer="satellite">ดาวเทียม</button>
+          </div>
+        </div>
+
+        <!-- Mobile Toggle Button -->
+        <button class="mobile-sheet-toggle" id="mobileToggleBtn">
+          📋 ดูรายการสถานที่ (<span id="mobileCount">0</span>)
+        </button>
+
+        <!-- Legend -->
+        <div class="map-legend">
+          <span class="legend-item"><i style="background:#ef4444"></i> จุดหลัก</span>
+          <span class="legend-item"><i style="background:#f97316"></i> ตลาด</span>
+          <span class="legend-item"><i style="background:#eab308"></i> ร้านอาหาร</span>
+          <span class="legend-item"><i style="background:#8b5cf6"></i> คาเฟ่</span>
+          <span class="legend-item"><i style="background:#ec4899"></i> คาราโอเกะ</span>
+          <span class="legend-item"><i style="background:#10b981"></i> ที่เดินเล่น</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
